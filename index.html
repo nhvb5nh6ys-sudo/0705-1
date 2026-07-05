@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <title>iPAS AI 考前衝刺系統</title>
+    <style>
+        :root { --bg: #FDFBF7; --tea: #D4B59E; --dark-tea: #C49A80; --cocoa: #6D5953; --gold: #F4D03F; }
+        body { font-family: sans-serif; background-color: var(--bg); color: var(--cocoa); padding: 20px; max-width: 500px; margin: auto; }
+        .card { background: white; padding: 15px; margin: 10px 0; border-radius: 15px; border: 2px solid #F8E6E0; display: flex; align-items: center; }
+        .btn-speak { background: var(--tea); border: none; color: white; padding: 8px; border-radius: 50%; cursor: pointer; margin-right: 12px; }
+        .star { cursor: pointer; color: #E0D0C0; font-size: 1.8rem; margin-left: auto; }
+        .star.filled { color: var(--gold); }
+        .nav-container { display: flex; justify-content: center; align-items: center; gap: 15px; margin-top: 25px; padding: 20px; border-top: 1px solid var(--tea); }
+        .nav-btn { padding: 10px 20px; cursor: pointer; background: var(--tea); color: white; border: none; border-radius: 10px; }
+        .view-btn { padding: 10px; cursor: pointer; background: var(--tea); color: white; border: none; border-radius: 10px; width: 48%; }
+    </style>
+</head>
+<body>
+
+<h3>☕ 100 核心詞彙庫</h3>
+<div style="display:flex; gap:10px; margin-bottom:15px;">
+    <button class="view-btn" onclick="setView('all')">全部單字</button>
+    <button class="view-btn" onclick="setView('star')">⭐ 弱點清單</button>
+</div>
+
+<div id="vocab-list"></div>
+
+<div class="nav-container">
+    <button class="nav-btn" onclick="changePage(-1)">上一頁</button>
+    <span id="pageIndicator" style="font-weight:bold;">1/10</span>
+    <button class="nav-btn" onclick="changePage(1)">下一頁</button>
+</div>
+
+<script>
+    const appData = {
+        vocabCards: [
+            { word: "Supervised Learning", meaning: "監督式學習", explanation: "使用標記數據訓練模型。" },
+            { word: "Unsupervised Learning", meaning: "非監督式學習", explanation: "無標記數據中發掘模式。" },
+            { word: "Reinforcement Learning", meaning: "強化學習", explanation: "透過獎勵機制進行試錯學習。" },
+            { word: "RAG", meaning: "檢索增強生成", explanation: "結合外部資料檢索提升準確度。" },
+            { word: "Overfitting", meaning: "過擬合", explanation: "模型過度學習數據雜訊。" },
+            { word: "Data Drift", meaning: "資料漂移", explanation: "數據分佈隨時間改變。" },
+            { word: "Concept Drift", meaning: "概念漂移", explanation: "目標與特徵關聯性改變。" },
+            { word: "No Code", meaning: "無程式碼", explanation: "視覺化拖放開發應用。" },
+            { word: "Low Code", meaning: "低程式碼", explanation: "少量程式碼結合視覺化工具。" },
+            { word: "Fine-tuning", meaning: "微調", explanation: "在特定數據上優化預訓練模型。" },
+            { word: "PEFT", meaning: "參數高效微調", explanation: "僅訓練模型極少部分參數。" },
+            { word: "ETL", meaning: "資料處理流程", explanation: "提取、轉換、載入過程。" },
+            { word: "TCO", meaning: "總擁有成本", explanation: "評估導入系統整體成本。" },
+            { word: "Federated Learning", meaning: "聯邦學習", explanation: "保護隱私的去中心化訓練。" },
+            { word: "Homomorphic Encryption", meaning: "同態加密", explanation: "加密狀態下的運算技術。" },
+            { word: "Prompt Engineering", meaning: "提示工程", explanation: "優化指令以提升輸出品質。" },
+            { word: "Guardrails", meaning: "防護機制", explanation: "AI 輸出的安全過濾規範。" },
+            { word: "Data Cleaning", meaning: "資料清洗", explanation: "處理缺失與異常值。" },
+            { word: "Feature Selection", meaning: "特徵選擇", explanation: "選出具預測價值的變數。" },
+            { word: "Normalization", meaning: "正規化", explanation: "縮放數據至固定範圍。" },
+            { word: "Structured Prediction", meaning: "結構化預測", explanation: "預測具複雜結構的輸出。" },
+            { word: "Expert System", meaning: "專家系統", explanation: "基於知識庫的決策引擎。" },
+            { word: "Sensor Network", meaning: "感知器網路", explanation: "物聯網環境數據蒐集。" },
+            { word: "Multi-vector Retriever", meaning: "多向量檢索器", explanation: "提升查詢完整性技術。" },
+            { word: "Chunking", meaning: "文本切分", explanation: "將長文本切分為語意片段。" },
+            { word: "Discriminative AI", meaning: "鑑別式 AI", explanation: "專注於學習分類邊界。" },
+            { word: "Mode Collapse", meaning: "模式崩潰", explanation: "生成模型輸出單一化現象。" },
+            { word: "Vanishing Gradient", meaning: "梯度消失", explanation: "神經網路收斂困難現象。" },
+            { word: "Token", meaning: "權杖", explanation: "語言模型處理的最小單位。" },
+            { word: "Hallucination", meaning: "幻覺", explanation: "AI 生成與事實不符內容。" },
+            { word: "Model Bias", meaning: "模型偏差", explanation: "樣本導致的判斷偏見。" },
+            { word: "Data Integrity", meaning: "資料完整性", explanation: "資料一致與正確程度。" },
+            { word: "API", meaning: "應用程式介面", explanation: "系統間的交互橋樑。" },
+            { word: "Inference", meaning: "推論", explanation: "模型執行預測的階段。" },
+            { word: "Latency", meaning: "延遲", explanation: "系統反應所需時間。" },
+            { word: "Throughput", meaning: "吞吐量", explanation: "單位時間處理量。" },
+            { word: "Scalability", meaning: "擴展性", explanation: "系統承載增加的能力。" },
+            { word: "Data Privacy", meaning: "資料隱私", explanation: "保護個資與敏感訊息。" },
+            { word: "Compliance", meaning: "法規遵循", explanation: "符合法律要求的規範。" },
+            { word: "Governance", meaning: "治理", explanation: "AI 應用的管理架構。" },
+            { word: "Robustness", meaning: "強健性", explanation: "抗干擾與異常的能力。" },
+            { word: "Explainability", meaning: "可解釋性", explanation: "AI 決策邏輯的透明度。" },
+            { word: "Optimization", meaning: "最佳化", explanation: "提升效率或精準度過程。" },
+            { word: "Deployment", meaning: "部署", explanation: "將模型推向生產環境。" },
+            { word: "Monitoring", meaning: "監控", explanation: "即時追蹤模型運作表現。" },
+            { word: "Feedback Loop", meaning: "回饋迴圈", explanation: "循環式學習優化機制。" },
+            { word: "Benchmark", meaning: "基準測試", explanation: "評估模型效能的標準。" },
+            { word: "Clustering", meaning: "集群分析", explanation: "非監督式分群技術。" },
+            { word: "Regression", meaning: "迴歸分析", explanation: "預測連續數值的方法。" },
+            { word: "Classification", meaning: "分類", explanation: "將數據歸類至特定類別。" },
+            { word: "Accuracy", meaning: "準確度", explanation: "正確分類的佔比。" },
+            { word: "Precision", meaning: "精確率", explanation: "預測為正樣本中的正確率。" },
+            { word: "Recall", meaning: "召回率", explanation: "真實為正樣本中的篩選率。" },
+            { word: "F1-Score", meaning: "F1 分數", explanation: "精確率與召回率的調和平均。" },
+            { word: "Learning Rate", meaning: "學習率", explanation: "參數更新步長設定。" },
+            { word: "Batch Size", meaning: "批次大小", explanation: "每次更新訓練的樣本數。" },
+            { word: "Epoch", meaning: "訓練週期", explanation: "完整遍歷訓練數據次數。" },
+            { word: "Optimizer", meaning: "最佳化器", explanation: "調整模型參數的演算法。" },
+            { word: "Dropout", meaning: "丟棄法", explanation: "防止過擬合技術。" },
+            { word: "Activation Function", meaning: "啟動函數", explanation: "決定神經元激發的函數。" },
+            { word: "ReLU", meaning: "修正線性單元", explanation: "常見的隱藏層啟動函數。" },
+            { word: "Sigmoid", meaning: "S 型函數", explanation: "將數值轉為 0-1 的函數。" },
+            { word: "Softmax", meaning: "軟最大值函數", explanation: "多分類的機率輸出函數。" },
+            { word: "Transformer", meaning: "變換器模型", explanation: "現代 LLM 的核心架構。" },
+            { word: "Attention Mechanism", meaning: "注意力機制", explanation: "權衡輸入資訊重要性技術。" },
+            { word: "Self-Attention", meaning: "自注意力", explanation: "捕捉序列內部關聯技術。" },
+            { word: "Pre-training", meaning: "預訓練", explanation: "在大規模數據上的初步訓練。" },
+            { word: "Zero-shot", meaning: "零樣本學習", explanation: "模型直接處理未知任務。" },
+            { word: "Few-shot", meaning: "少樣本學習", explanation: "透過少量示例進行學習。" },
+            { word: "In-context Learning", meaning: "上下文學習", explanation: "利用提示詞引導 AI 能力。" },
+            { word: "Chain-of-Thought", meaning: "思維鏈", explanation: "引導 AI 逐步推理的方法。" },
+            { word: "Self-Consistency", meaning: "自我一致性", explanation: "透過多路徑推理驗證答案。" },
+            { word: "API Rate Limit", meaning: "API 速率限制", explanation: "控制 API 呼叫的頻率。" },
+            { word: "Tokenization", meaning: "斷詞技術", explanation: "文字轉為 Token 的過程。" },
+            { word: "Embedding", meaning: "嵌入", explanation: "將概念轉為向量空間。" },
+            { word: "Vector Database", meaning: "向量資料庫", explanation: "儲存與檢索向量資料。" },
+            { word: "Semantic Search", meaning: "語意搜尋", explanation: "基於意義而非關鍵字的查詢。" },
+            { word: "Retrieval", meaning: "檢索", explanation: "從資料庫撈取相關資訊。" },
+            { word: "Generation", meaning: "生成", explanation: "AI 構建回覆的過程。" },
+            { word: "Evaluation", meaning: "評估", explanation: "檢視系統表現的過程。" },
+            { word: "Dataset", meaning: "資料集", explanation: "用於訓練的數據集合。" },
+            { word: "Validation Set", meaning: "驗證集", explanation: "調整超參數的數據集。" },
+            { word: "Test Set", meaning: "測試集", explanation: "最終評估模型效能的數據。" },
+            { word: "Over-sampling", meaning: "過採樣", explanation: "處理樣本不平衡的方法。" },
+            { word: "Under-sampling", meaning: "欠採樣", explanation: "減少多數類樣本的方法。" },
+            { word: "Data Augmentation", meaning: "資料增強", explanation: "擴增訓練數據的多樣性。" },
+            { word: "Pipeline", meaning: "管線", explanation: "自動化處理流程。" },
+            { word: "Container", meaning: "容器化", explanation: "打包部署模型的技術。" },
+            { word: "Docker", meaning: "Docker", explanation: "常見的容器化工具。" },
+            { word: "Kubernetes", meaning: "K8s", explanation: "自動化部署管理平台。" },
+            { word: "Cloud Computing", meaning: "雲端運算", explanation: "提供遠端運算資源服務。" },
+            { word: "Serverless", meaning: "無伺服器架構", explanation: "自動調度資源的運算方式。" },
+            { word: "Edge AI", meaning: "邊緣 AI", explanation: "在終端設備運行的 AI。" },
+            { word: "IoT", meaning: "物聯網", explanation: "設備聯網監測技術。" },
+            { word: "Human-in-the-loop", meaning: "人類介入", explanation: "人工監督 AI 決策。" },
+            { word: "AI Ethics", meaning: "AI 倫理", explanation: "探討 AI 的道德規範。" },
+            { word: "Transparency", meaning: "透明度", explanation: "系統運作過程公開程度。" },
+            { word: "Accountability", meaning: "課責性", explanation: "對 AI 結果負責的義務。" },
+            { word: "Sustainability", meaning: "永續性", explanation: "AI 發展的環境與資源考量。" },
+            { word: "Digital Transformation", meaning: "數位轉型", explanation: "利用數位科技改進營運。" }
+        ]
+    };
+
+    let starred = JSON.parse(localStorage.getItem('starred') || '{}');
+    let viewMode = 'all';
+    let currentPage = 1;
+
+    function speak(text) {
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'en-US';
+        window.speechSynthesis.speak(u);
+    }
+
+    function setView(mode) { viewMode = mode; currentPage = 1; renderList(); }
+
+    function changePage(delta) {
+        const filtered = appData.vocabCards.filter(item => (viewMode === 'all' || starred[item.word]));
+        const maxPage = Math.max(1, Math.ceil(filtered.length / 10));
+        currentPage = Math.max(1, Math.min(maxPage, currentPage + delta));
+        renderList();
+    }
+
+    function toggleStar(word) {
+        starred[word] = !starred[word];
+        localStorage.setItem('starred', JSON.stringify(starred));
+        renderList();
+    }
+
+    function renderList() {
+        const list = document.getElementById('vocab-list');
+        const filtered = appData.vocabCards.filter(item => (viewMode === 'all' || starred[item.word]));
+        const maxPage = Math.max(1, Math.ceil(filtered.length / 10));
+        const start = (currentPage - 1) * 10;
+        
+        list.innerHTML = '';
+        filtered.slice(start, start + 10).forEach((item) => {
+            const globalIndex = appData.vocabCards.indexOf(item) + 1;
+            list.innerHTML += `
+                <div class="card">
+                    <button class="btn-speak" onclick="speak('${item.word}')">🔊</button>
+                    <div style="flex-grow:1">
+                        <strong>${globalIndex}. ${item.word}</strong><br>
+                        <small>詞意：${item.meaning}</small><br>
+                        <small style="color:#999">${item.explanation}</small>
+                    </div>
+                    <span class="star ${starred[item.word] ? 'filled' : ''}" onclick="toggleStar('${item.word}')">★</span>
+                </div>`;
+        });
+        document.getElementById('pageIndicator').innerText = `${currentPage}/${maxPage}`;
+    }
+    renderList();
+</script>
+</body>
+</html>
